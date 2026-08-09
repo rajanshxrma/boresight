@@ -1,0 +1,103 @@
+{
+  "drive": "2011_09_26_drive_0005_sync",
+  "num_frames_primary_ablation": 20,
+  "total_edge_points_primary_ablation": 105042,
+  "success_criteria": {
+    "rotation_deg": 2.0,
+    "translation_cm": 15.0
+  },
+  "initialization_sensitivity": [
+    {
+      "init_perturbation_deg": 0.0,
+      "init_perturbation_cm": 0.0,
+      "num_seeds": 5,
+      "mean_rotation_error_deg": 1.2848393364663355,
+      "max_rotation_error_deg": 1.2848393364663355,
+      "mean_translation_error_cm": 9.881470812259831,
+      "max_translation_error_cm": 9.881470812259831,
+      "convergence_success_rate": 1.0
+    },
+    {
+      "init_perturbation_deg": 1.0,
+      "init_perturbation_cm": 5.0,
+      "num_seeds": 5,
+      "mean_rotation_error_deg": 1.0984753563838807,
+      "max_rotation_error_deg": 1.216385058386771,
+      "mean_translation_error_cm": 10.891193319585367,
+      "max_translation_error_cm": 15.421896221184328,
+      "convergence_success_rate": 0.8
+    },
+    {
+      "init_perturbation_deg": 2.0,
+      "init_perturbation_cm": 10.0,
+      "num_seeds": 5,
+      "mean_rotation_error_deg": 1.8923035117991212,
+      "max_rotation_error_deg": 2.727595295576629,
+      "mean_translation_error_cm": 31.527185916042747,
+      "max_translation_error_cm": 101.52802054447088,
+      "convergence_success_rate": 0.4
+    },
+    {
+      "init_perturbation_deg": 5.0,
+      "init_perturbation_cm": 20.0,
+      "num_seeds": 5,
+      "mean_rotation_error_deg": 5.006949134430311,
+      "max_rotation_error_deg": 6.337622690591743,
+      "mean_translation_error_cm": 149.79153490479007,
+      "max_translation_error_cm": 229.11475220468535,
+      "convergence_success_rate": 0.0
+    },
+    {
+      "init_perturbation_deg": 10.0,
+      "init_perturbation_cm": 40.0,
+      "num_seeds": 5,
+      "mean_rotation_error_deg": 8.382467900636211,
+      "max_rotation_error_deg": 10.591862501212633,
+      "mean_translation_error_cm": 179.19417429350557,
+      "max_translation_error_cm": 231.07985562931339,
+      "convergence_success_rate": 0.0
+    }
+  ],
+  "frame_count_sensitivity": [
+    {
+      "num_frames": 1,
+      "total_edge_points": 5450,
+      "num_seeds": 5,
+      "init_perturbation_deg": 2.0,
+      "init_perturbation_cm": 10.0,
+      "mean_rotation_error_deg": 4.829224486443032,
+      "mean_translation_error_cm": 60.20566165624994,
+      "convergence_success_rate": 0.0
+    },
+    {
+      "num_frames": 5,
+      "total_edge_points": 25702,
+      "num_seeds": 5,
+      "init_perturbation_deg": 2.0,
+      "init_perturbation_cm": 10.0,
+      "mean_rotation_error_deg": 2.4187110268106946,
+      "mean_translation_error_cm": 109.25310570682959,
+      "convergence_success_rate": 0.0
+    },
+    {
+      "num_frames": 10,
+      "total_edge_points": 50409,
+      "num_seeds": 5,
+      "init_perturbation_deg": 2.0,
+      "init_perturbation_cm": 10.0,
+      "mean_rotation_error_deg": 3.0948513317258217,
+      "mean_translation_error_cm": 50.97635824647546,
+      "convergence_success_rate": 0.0
+    },
+    {
+      "num_frames": 20,
+      "total_edge_points": 105042,
+      "num_seeds": 5,
+      "init_perturbation_deg": 2.0,
+      "init_perturbation_cm": 10.0,
+      "mean_rotation_error_deg": 1.7330976473559947,
+      "mean_translation_error_cm": 62.19736238677452,
+      "convergence_success_rate": 0.6
+    }
+  ]
+}

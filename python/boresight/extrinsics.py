@@ -119,41 +119,70 @@ class ExtrinsicsPipelineResult:
     idt_cost_improvement_pct: float
 
 
+@dataclass
+class LoadedDrive:
+    date_dir: Path
+    drive_dir: Path
+    R_rect: np.ndarray
+    P_rect: np.ndarray
+    T_gt: object
+    all_frame_ids: list
+
+
+def load_drive(kitti_root: Path, date: str, drive: str) -> LoadedDrive:
+    date_dir = kitti_root / date
+    drive_dir = kitti_io.drive_dir_for(kitti_root, date, drive)
+    cc = kitti_io.load_cam_to_cam_calib(date_dir)
+    vc = kitti_io.load_velo_to_cam_calib(date_dir)
+    R_rect, P_rect = compose_rect_projection(cc)
+    T_gt = _core.SE3(vc.R, vc.T)
+    all_ids = kitti_io.list_frame_ids(drive_dir)
+    return LoadedDrive(date_dir, drive_dir, R_rect, P_rect, T_gt, all_ids)
+
+
+def build_frames(loaded: LoadedDrive, num_frames: int, idt_cap: float = DEFAULT_IDT_CAP):
+    """Builds the ExtrinsicFrame list (edge detection etc.) once, so it can
+    be reused across many solver trials (different T_init) without redoing
+    Canny/IDT/LiDAR-edge work each time -- used by the ablation sweeps."""
+    sampled_ids = sample_frame_ids(loaded.all_frame_ids, num_frames)
+    frames = []
+    total_edge_points = 0
+    for fid in sampled_ids:
+        frame, n = build_extrinsic_frame(loaded.drive_dir, fid, idt_cap=idt_cap)
+        frames.append(frame)
+        total_edge_points += n
+    return frames, total_edge_points
+
+
+def solve_from_frames(loaded: LoadedDrive, frames: list, T_init, idt_cap: float = DEFAULT_IDT_CAP,
+                       max_iterations: int = DEFAULT_MAX_ITERATIONS):
+    core_result = _core.solve_extrinsic(frames, loaded.R_rect, loaded.P_rect, T_init, idt_cap,
+                                         max_iterations)
+    rot_err = _core.so3_geodesic_deg(core_result.T_velo_to_cam0.rotation, loaded.T_gt.rotation)
+    trans_err = _core.translation_error_cm(core_result.T_velo_to_cam0.translation,
+                                            loaded.T_gt.translation)
+    improvement_pct = 0.0
+    if core_result.initial_cost > 0:
+        improvement_pct = 100.0 * (
+            (core_result.initial_cost - core_result.final_cost) / core_result.initial_cost)
+    return core_result, rot_err, trans_err, improvement_pct
+
+
 def run_extrinsics_pipeline(kitti_root: Path, date: str = "2011_09_26", drive: str = "0005",
                              num_frames: int = DEFAULT_NUM_FRAMES,
                              init_perturbation_deg: float = 2.0, init_perturbation_cm: float = 10.0,
                              seed: int = 0, max_iterations: int = DEFAULT_MAX_ITERATIONS,
                              idt_cap: float = DEFAULT_IDT_CAP) -> ExtrinsicsPipelineResult:
-    date_dir = kitti_root / date
-    drive_dir = kitti_io.drive_dir_for(kitti_root, date, drive)
-
-    cc = kitti_io.load_cam_to_cam_calib(date_dir)
-    vc = kitti_io.load_velo_to_cam_calib(date_dir)
-    R_rect, P_rect = compose_rect_projection(cc)
-    T_gt = _core.SE3(vc.R, vc.T)
-
-    all_ids = kitti_io.list_frame_ids(drive_dir)
-    sampled_ids = sample_frame_ids(all_ids, num_frames)
-
-    frames = []
-    total_edge_points = 0
-    for fid in sampled_ids:
-        frame, n = build_extrinsic_frame(drive_dir, fid, idt_cap=idt_cap)
-        frames.append(frame)
-        total_edge_points += n
+    loaded = load_drive(kitti_root, date, drive)
+    T_gt = loaded.T_gt
+    frames, total_edge_points = build_frames(loaded, num_frames, idt_cap)
 
     rng = np.random.default_rng(seed)
     delta = random_se3_perturbation(rng, init_perturbation_deg, init_perturbation_cm)
     T_init = _core.SE3.exp(delta) @ T_gt
 
-    core_result = _core.solve_extrinsic(frames, R_rect, P_rect, T_init, idt_cap, max_iterations)
-
-    rot_err = _core.so3_geodesic_deg(core_result.T_velo_to_cam0.rotation, T_gt.rotation)
-    trans_err = _core.translation_error_cm(core_result.T_velo_to_cam0.translation, T_gt.translation)
-    improvement_pct = 0.0
-    if core_result.initial_cost > 0:
-        improvement_pct = 100.0 * (
-            (core_result.initial_cost - core_result.final_cost) / core_result.initial_cost)
+    core_result, rot_err, trans_err, improvement_pct = solve_from_frames(
+        loaded, frames, T_init, idt_cap, max_iterations)
 
     return ExtrinsicsPipelineResult(
         T_gt=T_gt,
@@ -195,6 +224,61 @@ def write_report(result: ExtrinsicsPipelineResult, out_path: Path, extra: dict |
     with open(out_path, "w") as f:
         json.dump(report, f, indent=2)
     return report
+
+
+def save_qualitative_overlays(loaded: LoadedDrive, T_est, out_dir: Path, frame_ids: list[str],
+                               idt_cap: float = DEFAULT_IDT_CAP, max_images: int = 4) -> list[Path]:
+    """Projects each frame's raw Velodyne points through T_est (+ the fixed
+    R_rect/P_rect) and overlays them on the real image + its Canny edges, so
+    the alignment can be checked by eye, not just by the numeric metric."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    R_rect = np.array(loaded.R_rect)
+    P_rect = np.array(loaded.P_rect)
+    R_est = np.array(T_est.rotation)
+    t_est = np.array(T_est.translation)
+    written = []
+
+    for frame_id in frame_ids[:max_images]:
+        img = kitti_io.load_image02(loaded.drive_dir, frame_id)
+        gray = cv2.cvtColor(img, cv2.COLOR_RGB2GRAY)
+        canny = cv2.Canny(gray, 50, 150)
+
+        pts = kitti_io.load_velodyne_bin(loaded.drive_dir, frame_id)
+        mask = edges.lidar_edge_mask(pts, num_rings=DEFAULT_NUM_RINGS,
+                                      range_thresh=DEFAULT_RANGE_THRESH,
+                                      reflectance_thresh=DEFAULT_REFLECTANCE_THRESH)
+        mask = mask & _forward_fov_mask(pts[:, :3])
+        edge_xyz = pts[mask][:, :3]
+
+        X_cam0 = (R_est @ edge_xyz.T).T + t_est
+        X_rect = (R_rect @ X_cam0.T).T
+        X_h = np.hstack([X_rect, np.ones((X_rect.shape[0], 1))])
+        uvw = (P_rect @ X_h.T).T
+        valid = uvw[:, 2] > 1e-6
+        u = uvw[valid, 0] / uvw[valid, 2]
+        v = uvw[valid, 1] / uvw[valid, 2]
+        H, W = gray.shape
+        inb = (u >= 0) & (u < W) & (v >= 0) & (v < H)
+
+        fig, ax = plt.subplots(figsize=(8, 3))
+        overlay = img.copy()
+        overlay[canny > 0] = [255, 255, 0]
+        ax.imshow(overlay)
+        ax.scatter(u[inb], v[inb], c="red", s=2, alpha=0.6, label="projected LiDAR edge point")
+        ax.legend(loc="upper right", fontsize=7)
+        ax.set_title(f"extrinsics overlay: frame {frame_id}")
+        ax.axis("off")
+        out_path = out_dir / f"extrinsics_{frame_id}.png"
+        fig.savefig(out_path, dpi=120, bbox_inches="tight")
+        plt.close(fig)
+        written.append(out_path)
+
+    return written
 
 
 def main() -> None:
