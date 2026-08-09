@@ -1,0 +1,7 @@
+# CI-only requirements. Deliberately excludes open3d: viz_pointcloud.py is an
+# optional `pip install boresight[viz]` extra, never imported by the core
+# package, the test suite, or CI.
+numpy>=1.24
+opencv-python-headless>=4.8
+matplotlib>=3.7
+pytest>=7.4

@@ -1,0 +1,28 @@
+[build-system]
+requires = ["scikit-build-core>=0.10", "pybind11>=2.13"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "boresight"
+version = "0.1.0"
+description = "Camera intrinsics + camera-to-LiDAR extrinsic calibration toolkit"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Rajan Sharma" }]
+dependencies = [
+    "numpy>=1.24",
+    "opencv-python-headless>=4.8",
+    "matplotlib>=3.7",
+]
+
+[project.optional-dependencies]
+viz = ["open3d>=0.18"]
+
+[tool.scikit-build]
+wheel.packages = ["python/boresight"]
+cmake.args = ["-DBORESIGHT_BUILD_TESTS=OFF", "-DBORESIGHT_BUILD_PYTHON=ON"]
+sdist.include = ["src", "include", "cmake", "CMakeLists.txt"]
+
+[tool.scikit-build.cmake.define]
+CMAKE_BUILD_TYPE = "Release"
