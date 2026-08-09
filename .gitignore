@@ -1,0 +1,13 @@
+build/
+build-*/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.DS_Store
+*.so
+*.dylib
+_skbuild/
+data/kitti
+results/report.json.tmp
