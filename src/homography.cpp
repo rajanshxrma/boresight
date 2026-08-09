@@ -35,7 +35,7 @@ Eigen::Matrix3d normalizationTransform(const std::vector<Eigen::Vector2d>& point
 }  // namespace
 
 Eigen::Matrix3d solveHomographyDLT(const std::vector<Eigen::Vector2d>& src_points,
-                                    const std::vector<Eigen::Vector2d>& dst_points) {
+                                   const std::vector<Eigen::Vector2d>& dst_points) {
     if (src_points.size() != dst_points.size() || src_points.size() < 4) {
         throw std::invalid_argument(
             "solveHomographyDLT requires matching point sets with >= 4 correspondences");
@@ -47,12 +47,12 @@ Eigen::Matrix3d solveHomographyDLT(const std::vector<Eigen::Vector2d>& src_point
 
     Eigen::MatrixXd A(2 * n, 9);
     for (Eigen::Index i = 0; i < n; ++i) {
-        const Eigen::Vector3d p =
-            T_src * Eigen::Vector3d(src_points[static_cast<size_t>(i)].x(),
-                                     src_points[static_cast<size_t>(i)].y(), 1.0);
-        const Eigen::Vector3d q =
-            T_dst * Eigen::Vector3d(dst_points[static_cast<size_t>(i)].x(),
-                                     dst_points[static_cast<size_t>(i)].y(), 1.0);
+        const Eigen::Vector3d p = T_src * Eigen::Vector3d(src_points[static_cast<size_t>(i)].x(),
+                                                          src_points[static_cast<size_t>(i)].y(),
+                                                          1.0);
+        const Eigen::Vector3d q = T_dst * Eigen::Vector3d(dst_points[static_cast<size_t>(i)].x(),
+                                                          dst_points[static_cast<size_t>(i)].y(),
+                                                          1.0);
         const double x = p.x(), y = p.y();
         const double u = q.x(), v = q.y(), w = q.z();
 

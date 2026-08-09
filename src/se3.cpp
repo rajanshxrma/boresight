@@ -14,7 +14,9 @@ SE3::SE3() : rotation_(Eigen::Matrix3d::Identity()), translation_(Eigen::Vector3
 SE3::SE3(const Eigen::Matrix3d& rotation, const Eigen::Vector3d& translation)
     : rotation_(rotation), translation_(translation) {}
 
-SE3 SE3::Identity() { return SE3(); }
+SE3 SE3::Identity() {
+    return SE3();
+}
 
 Eigen::Matrix3d SE3::hat(const Eigen::Vector3d& w) {
     Eigen::Matrix3d m;
@@ -118,7 +120,9 @@ SE3 SE3::inverse() const {
     return SE3(Rt, -(Rt * translation_));
 }
 
-SE3 SE3::perturb(const Vector6d& delta) const { return SE3::Exp(delta) * (*this); }
+SE3 SE3::perturb(const Vector6d& delta) const {
+    return SE3::Exp(delta) * (*this);
+}
 
 SE3::Matrix6d SE3::adjoint() const {
     Matrix6d Ad = Matrix6d::Zero();

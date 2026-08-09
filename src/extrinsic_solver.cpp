@@ -38,10 +38,12 @@ Sample bilinearSample(const Eigen::MatrixXd& grid, double u, double v) {
 // idt_max - sample if the point projects into view, idt_max (max penalty)
 // otherwise. Keeping the size fixed regardless of visibility keeps the
 // finite-difference Jacobian well-defined across perturbations.
-Eigen::VectorXd residualsForPose(const SE3& T, const std::vector<ExtrinsicFrame>& frames,
-                                  const Eigen::Matrix3d& R_rect,
-                                  const Eigen::Matrix<double, 3, 4>& P_rect, double idt_max,
-                                  long total_points) {
+Eigen::VectorXd residualsForPose(const SE3& T,
+                                 const std::vector<ExtrinsicFrame>& frames,
+                                 const Eigen::Matrix3d& R_rect,
+                                 const Eigen::Matrix<double, 3, 4>& P_rect,
+                                 double idt_max,
+                                 long total_points) {
     Eigen::VectorXd r(total_points);
     long idx = 0;
     for (const auto& frame : frames) {
@@ -57,7 +59,8 @@ Eigen::VectorXd residualsForPose(const SE3& T, const std::vector<ExtrinsicFrame>
                 const double u = uvw.x() / uvw.z();
                 const double v = uvw.y() / uvw.z();
                 const Sample s = bilinearSample(frame.idt, u, v);
-                if (s.valid) residual = idt_max - s.value;
+                if (s.valid)
+                    residual = idt_max - s.value;
             }
             r(idx++) = residual;
         }
@@ -68,11 +71,14 @@ Eigen::VectorXd residualsForPose(const SE3& T, const std::vector<ExtrinsicFrame>
 }  // namespace
 
 ExtrinsicSolveResult solveExtrinsic(const std::vector<ExtrinsicFrame>& frames,
-                                     const Eigen::Matrix3d& R_rect,
-                                     const Eigen::Matrix<double, 3, 4>& P_rect, const SE3& T_init,
-                                     double idt_max, int max_iterations) {
+                                    const Eigen::Matrix3d& R_rect,
+                                    const Eigen::Matrix<double, 3, 4>& P_rect,
+                                    const SE3& T_init,
+                                    double idt_max,
+                                    int max_iterations) {
     long total_points = 0;
-    for (const auto& frame : frames) total_points += static_cast<long>(frame.lidar_edge_points.size());
+    for (const auto& frame : frames)
+        total_points += static_cast<long>(frame.lidar_edge_points.size());
 
     ExtrinsicSolveResult result;
     result.total_edge_points = total_points;
@@ -133,7 +139,8 @@ ExtrinsicSolveResult solveExtrinsic(const std::vector<ExtrinsicFrame>& frames,
             lambda *= opts.lambda_up;
         }
         result.cost_history.push_back(cost);
-        if (!improved) break;
+        if (!improved)
+            break;
     }
 
     result.T_velo_to_cam0 = T;

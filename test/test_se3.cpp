@@ -1,8 +1,8 @@
-#include "boresight/se3.hpp"
-
 #include <gtest/gtest.h>
 
 #include <Eigen/Geometry>
+
+#include "boresight/se3.hpp"
 
 using boresight::SE3;
 

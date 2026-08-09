@@ -12,7 +12,7 @@ namespace boresight {
 // generator and rho is the *translation-generator* component (not the raw
 // translation -- Exp(xi).translation() = V(phi) * rho, see .cpp).
 class SE3 {
-public:
+  public:
     using Vector6d = Eigen::Matrix<double, 6, 1>;
     using Matrix6d = Eigen::Matrix<double, 6, 6>;
 
@@ -54,7 +54,7 @@ public:
     static Eigen::Matrix3d hat(const Eigen::Vector3d& w);
     static Eigen::Vector3d vee(const Eigen::Matrix3d& w_hat);
 
-private:
+  private:
     Eigen::Matrix3d rotation_;
     Eigen::Vector3d translation_;
 };

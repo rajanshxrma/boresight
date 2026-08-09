@@ -119,8 +119,9 @@ struct BundleState {
     std::vector<SE3> poses;
 };
 
-Eigen::Vector2d project(const Eigen::Matrix<double, 6, 1>& g, const SE3& T,
-                         const Eigen::Vector2d& board_pt) {
+Eigen::Vector2d project(const Eigen::Matrix<double, 6, 1>& g,
+                        const SE3& T,
+                        const Eigen::Vector2d& board_pt) {
     const double fx = g(0), fy = g(1), cx = g(2), cy = g(3), k1 = g(4), k2 = g(5);
     const Eigen::Vector3d X_board(board_pt.x(), board_pt.y(), 0.0);
     const Eigen::Vector3d X_cam = T * X_board;
@@ -144,9 +145,10 @@ BundleState applyDelta(const BundleState& state, const Eigen::VectorXd& delta) {
     return out;
 }
 
-Eigen::VectorXd residuals(const BundleState& state, const std::vector<IntrinsicsView>& views,
-                           const std::vector<Eigen::Vector2d>& board_model_points,
-                           int residual_dim) {
+Eigen::VectorXd residuals(const BundleState& state,
+                          const std::vector<IntrinsicsView>& views,
+                          const std::vector<Eigen::Vector2d>& board_model_points,
+                          int residual_dim) {
     Eigen::VectorXd r(residual_dim);
     int idx = 0;
     for (size_t v = 0; v < views.size(); ++v) {
@@ -163,8 +165,8 @@ Eigen::VectorXd residuals(const BundleState& state, const std::vector<Intrinsics
 }  // namespace
 
 IntrinsicsResult calibrateIntrinsics(const std::vector<IntrinsicsView>& views,
-                                      const std::vector<Eigen::Vector2d>& board_model_points,
-                                      int max_iterations) {
+                                     const std::vector<Eigen::Vector2d>& board_model_points,
+                                     int max_iterations) {
     if (views.size() < 3) {
         throw std::invalid_argument("calibrateIntrinsics requires >= 3 views");
     }
@@ -212,8 +214,8 @@ IntrinsicsResult calibrateIntrinsics(const std::vector<IntrinsicsView>& views,
         auto residual_at_delta = [&](const Eigen::VectorXd& delta) {
             return residuals(applyDelta(state, delta), views, board_model_points, residual_dim);
         };
-        const Eigen::MatrixXd J =
-            detail::finiteDifferenceJacobian(residual_at_delta, num_params, residual_dim, step_size);
+        const Eigen::MatrixXd J = detail::finiteDifferenceJacobian(
+            residual_at_delta, num_params, residual_dim, step_size);
         const Eigen::MatrixXd JtJ = J.transpose() * J;
         const Eigen::VectorXd Jtr = J.transpose() * r;
 
@@ -235,12 +237,14 @@ IntrinsicsResult calibrateIntrinsics(const std::vector<IntrinsicsView>& views,
                 cost = candidate_cost;
                 lambda /= opts.lambda_down;
                 improved = true;
-                if (rel_change < opts.cost_rel_tol) converged = true;
+                if (rel_change < opts.cost_rel_tol)
+                    converged = true;
                 break;
             }
             lambda *= opts.lambda_up;
         }
-        if (!improved || converged) break;
+        if (!improved || converged)
+            break;
     }
 
     IntrinsicsResult result;

@@ -43,7 +43,7 @@ struct IntrinsicsResult {
 // form K init -> per-view pose init -> joint Levenberg-Marquardt refinement
 // of (fx, fy, cx, cy, k1, k2, {R_v, t_v}) over full reprojection error.
 IntrinsicsResult calibrateIntrinsics(const std::vector<IntrinsicsView>& views,
-                                      const std::vector<Eigen::Vector2d>& board_model_points,
-                                      int max_iterations = 100);
+                                     const std::vector<Eigen::Vector2d>& board_model_points,
+                                     int max_iterations = 100);
 
 }  // namespace boresight

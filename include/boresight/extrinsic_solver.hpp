@@ -43,8 +43,10 @@ struct ExtrinsicSolveResult {
 // evaluations used here (see README Limitations: finite-difference, not
 // analytic, Jacobians).
 ExtrinsicSolveResult solveExtrinsic(const std::vector<ExtrinsicFrame>& frames,
-                                     const Eigen::Matrix3d& R_rect,
-                                     const Eigen::Matrix<double, 3, 4>& P_rect, const SE3& T_init,
-                                     double idt_max, int max_iterations = 50);
+                                    const Eigen::Matrix3d& R_rect,
+                                    const Eigen::Matrix<double, 3, 4>& P_rect,
+                                    const SE3& T_init,
+                                    double idt_max,
+                                    int max_iterations = 50);
 
 }  // namespace boresight

@@ -1,5 +1,3 @@
-#include "boresight/extrinsic_solver.hpp"
-
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -7,6 +5,7 @@
 #include <limits>
 #include <random>
 
+#include "boresight/extrinsic_solver.hpp"
 #include "boresight/metrics.hpp"
 
 using boresight::ExtrinsicFrame;
@@ -19,7 +18,7 @@ constexpr int kImgW = 320;
 constexpr int kImgH = 240;
 constexpr double kFx = 400.0, kFy = 400.0, kCx = 160.0, kCy = 120.0;
 constexpr double kIdtMax = 25.0;  // matches edges.py::canny_idt: linear decay to 0 over
-                                   // idt_max pixels, so this also sets the basin radius.
+                                  // idt_max pixels, so this also sets the basin radius.
 
 Eigen::Matrix<double, 3, 4> makePRect() {
     Eigen::Matrix<double, 3, 4> P = Eigen::Matrix<double, 3, 4>::Zero();
@@ -91,7 +90,8 @@ SyntheticScene buildScene() {
     const SE3 T_gt_inv = T_gt.inverse();
     for (const auto& p_cam : cam_points) {
         const Eigen::Vector2d px = projectPinhole(p_cam);
-        if (px.x() < 0 || px.x() >= kImgW || px.y() < 0 || px.y() >= kImgH) continue;
+        if (px.x() < 0 || px.x() >= kImgW || px.y() < 0 || px.y() >= kImgH)
+            continue;
         true_pixels.push_back(px);
         frame.lidar_edge_points.push_back(T_gt_inv * p_cam);  // velo-frame point
     }
@@ -113,10 +113,10 @@ TEST(ExtrinsicSolverTest, RecoversKnownPoseFromNearStart) {
     const auto result =
         solveExtrinsic({scene.frame}, R_rect, P_rect, T_init, kIdtMax, /*max_iterations=*/60);
 
-    const double rot_err = boresight::so3GeodesicDeg(result.T_velo_to_cam0.rotation(),
-                                                       scene.T_gt.rotation());
-    const double trans_err =
-        boresight::translationErrorCm(result.T_velo_to_cam0.translation(), scene.T_gt.translation());
+    const double rot_err =
+        boresight::so3GeodesicDeg(result.T_velo_to_cam0.rotation(), scene.T_gt.rotation());
+    const double trans_err = boresight::translationErrorCm(result.T_velo_to_cam0.translation(),
+                                                           scene.T_gt.translation());
 
     EXPECT_LT(rot_err, 0.5) << "rotation error too large: " << rot_err << " deg";
     EXPECT_LT(trans_err, 2.0) << "translation error too large: " << trans_err << " cm";
@@ -138,10 +138,10 @@ TEST(ExtrinsicSolverTest, DoesNotReliablyRecoverFromFarStart) {
     const auto result =
         solveExtrinsic({scene.frame}, R_rect, P_rect, T_init, kIdtMax, /*max_iterations=*/60);
 
-    const double rot_err = boresight::so3GeodesicDeg(result.T_velo_to_cam0.rotation(),
-                                                       scene.T_gt.rotation());
-    const double trans_err =
-        boresight::translationErrorCm(result.T_velo_to_cam0.translation(), scene.T_gt.translation());
+    const double rot_err =
+        boresight::so3GeodesicDeg(result.T_velo_to_cam0.rotation(), scene.T_gt.rotation());
+    const double trans_err = boresight::translationErrorCm(result.T_velo_to_cam0.translation(),
+                                                           scene.T_gt.translation());
 
     // At least one of rotation/translation error should remain large --
     // i.e. it should NOT have converged close to ground truth.

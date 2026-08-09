@@ -1,15 +1,15 @@
-#include "boresight/metrics.hpp"
-
 #include <gtest/gtest.h>
 
 #include <Eigen/Geometry>
+
+#include "boresight/metrics.hpp"
 
 using boresight::so3GeodesicDeg;
 using boresight::translationErrorCm;
 
 TEST(MetricsTest, IdenticalRotationsHaveZeroGeodesicError) {
-    const Eigen::Matrix3d R = Eigen::AngleAxisd(0.7, Eigen::Vector3d(0.2, 0.9, 0.3).normalized())
-                                   .toRotationMatrix();
+    const Eigen::Matrix3d R =
+        Eigen::AngleAxisd(0.7, Eigen::Vector3d(0.2, 0.9, 0.3).normalized()).toRotationMatrix();
     EXPECT_NEAR(so3GeodesicDeg(R, R), 0.0, 1e-9);
 }
 

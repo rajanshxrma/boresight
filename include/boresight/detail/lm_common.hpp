@@ -20,8 +20,9 @@ using ResidualFn = std::function<Eigen::VectorXd(const Eigen::VectorXd&)>;
 // per-parameter vector (same length as num_params) to accommodate mixed
 // scales (e.g. focal length in pixels vs. a tangent-space rotation delta).
 inline Eigen::MatrixXd finiteDifferenceJacobian(const ResidualFn& residual_at_delta,
-                                                 int num_params, int residual_dim,
-                                                 const Eigen::VectorXd& step_size) {
+                                                int num_params,
+                                                int residual_dim,
+                                                const Eigen::VectorXd& step_size) {
     Eigen::MatrixXd J(residual_dim, num_params);
     Eigen::VectorXd delta = Eigen::VectorXd::Zero(num_params);
     for (int k = 0; k < num_params; ++k) {

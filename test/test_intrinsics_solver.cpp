@@ -1,8 +1,7 @@
-#include "boresight/intrinsics_solver.hpp"
-
 #include <gtest/gtest.h>
 
 #include "boresight/homography.hpp"
+#include "boresight/intrinsics_solver.hpp"
 
 using boresight::poseFromHomography;
 using boresight::SE3;
@@ -24,16 +23,20 @@ std::vector<Eigen::Vector2d> makeBoardModelPoints() {
     return pts;
 }
 
-Eigen::Vector2d projectPinhole(const Eigen::Matrix3d& K, const SE3& T_board_to_cam,
-                                const Eigen::Vector2d& board_pt) {
+Eigen::Vector2d projectPinhole(const Eigen::Matrix3d& K,
+                               const SE3& T_board_to_cam,
+                               const Eigen::Vector2d& board_pt) {
     const Eigen::Vector3d X_board(board_pt.x(), board_pt.y(), 0.0);
     const Eigen::Vector3d X_cam = T_board_to_cam * X_board;
     const Eigen::Vector3d uv = K * X_cam;
     return Eigen::Vector2d(uv.x() / uv.z(), uv.y() / uv.z());
 }
 
-Eigen::Vector2d projectWithDistortion(const Eigen::Matrix3d& K, double k1, double k2,
-                                       const SE3& T_board_to_cam, const Eigen::Vector2d& board_pt) {
+Eigen::Vector2d projectWithDistortion(const Eigen::Matrix3d& K,
+                                      double k1,
+                                      double k2,
+                                      const SE3& T_board_to_cam,
+                                      const Eigen::Vector2d& board_pt) {
     const Eigen::Vector3d X_board(board_pt.x(), board_pt.y(), 0.0);
     const Eigen::Vector3d X_cam = T_board_to_cam * X_board;
     const double xn = X_cam.x() / X_cam.z();

@@ -1,10 +1,10 @@
-#include "boresight/homography.hpp"
-
 #include <gtest/gtest.h>
 
 #include <algorithm>
 #include <random>
 #include <vector>
+
+#include "boresight/homography.hpp"
 
 using boresight::solveHomographyDLT;
 
@@ -22,7 +22,14 @@ TEST(HomographyTest, RecoversKnownHomographyExactly) {
     H_true << 1.3, 0.2, 50.0, -0.1, 1.1, 30.0, 0.0004, -0.0002, 1.0;
 
     std::vector<Eigen::Vector2d> src = {
-        {0, 0}, {100, 0}, {100, 100}, {0, 100}, {50, 20}, {20, 80}, {70, 60}, {10, 10},
+        {0, 0},
+        {100, 0},
+        {100, 100},
+        {0, 100},
+        {50, 20},
+        {20, 80},
+        {70, 60},
+        {10, 10},
     };
     std::vector<Eigen::Vector2d> dst;
     for (const auto& p : src) dst.push_back(applyH(H_true, p));
