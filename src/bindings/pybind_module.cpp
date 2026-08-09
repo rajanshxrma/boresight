@@ -4,6 +4,7 @@
 
 #include <sstream>
 
+#include "boresight/extrinsic_solver.hpp"
 #include "boresight/homography.hpp"
 #include "boresight/intrinsics_solver.hpp"
 #include "boresight/metrics.hpp"
@@ -67,4 +68,23 @@ PYBIND11_MODULE(_core, m) {
 
     m.def("so3_geodesic_deg", &so3GeodesicDeg, py::arg("R_est"), py::arg("R_gt"));
     m.def("translation_error_cm", &translationErrorCm, py::arg("t_est_m"), py::arg("t_gt_m"));
+
+    py::class_<ExtrinsicFrame>(m, "ExtrinsicFrame")
+        .def(py::init<>())
+        .def_readwrite("lidar_edge_points", &ExtrinsicFrame::lidar_edge_points)
+        .def_readwrite("idt", &ExtrinsicFrame::idt);
+
+    py::class_<ExtrinsicSolveResult>(m, "ExtrinsicSolveResult")
+        .def(py::init<>())
+        .def_readwrite("T_velo_to_cam0", &ExtrinsicSolveResult::T_velo_to_cam0)
+        .def_readwrite("initial_cost", &ExtrinsicSolveResult::initial_cost)
+        .def_readwrite("final_cost", &ExtrinsicSolveResult::final_cost)
+        .def_readwrite("iterations", &ExtrinsicSolveResult::iterations)
+        .def_readwrite("improved", &ExtrinsicSolveResult::improved)
+        .def_readwrite("cost_history", &ExtrinsicSolveResult::cost_history)
+        .def_readwrite("total_edge_points", &ExtrinsicSolveResult::total_edge_points);
+
+    m.def("solve_extrinsic", &solveExtrinsic, py::arg("frames"), py::arg("R_rect"),
+          py::arg("P_rect"), py::arg("T_init"), py::arg("idt_max"), py::arg("max_iterations") = 50,
+          "LM over se(3) minimizing IDT-alignment residual (Levinson & Thrun, RSS 2013 style).");
 }
