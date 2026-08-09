@@ -1,0 +1,55 @@
+{
+  "num_frames_used": 20,
+  "total_edge_points": 105042,
+  "rotation_error_deg": 1.3663023243757553,
+  "translation_error_cm": 10.644913245847858,
+  "idt_cost_improvement_pct": 3.4678624605721575,
+  "initial_cost": 23699582.453256525,
+  "final_cost": 22877713.530047696,
+  "iterations": 88,
+  "T_est_rotation": [
+    [
+      0.007769379089782478,
+      -0.9999272989863709,
+      -0.009218016548132894
+    ],
+    [
+      -0.007503906687541855,
+      0.009159734787600937,
+      -0.9999299207436225
+    ],
+    [
+      0.9999417073876457,
+      0.007838005173181898,
+      -0.007432197766523807
+    ]
+  ],
+  "T_est_translation": [
+    -0.056636604744779856,
+    -0.012682386389679494,
+    -0.20455794328143403
+  ],
+  "T_gt_rotation": [
+    [
+      0.007533745,
+      -0.9999714,
+      -0.000616602
+    ],
+    [
+      0.01480249,
+      0.0007280733,
+      -0.9998902
+    ],
+    [
+      0.9998621,
+      0.00752379,
+      0.01480755
+    ]
+  ],
+  "T_gt_translation": [
+    -0.004069766,
+    -0.07631618,
+    -0.2717806
+  ],
+  "summary": "recovers camera-to-LiDAR extrinsics within 1.37 deg / 10.64 cm of KITTI's published values, 3.5% mean IDT-alignment cost improvement over 105042 edge points across 20 frames"
+}

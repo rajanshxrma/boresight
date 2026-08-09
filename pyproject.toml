@@ -26,3 +26,9 @@ sdist.include = ["src", "include", "cmake", "CMakeLists.txt"]
 
 [tool.scikit-build.cmake.define]
 CMAKE_BUILD_TYPE = "Release"
+
+[tool.pytest.ini_options]
+testpaths = ["python/tests"]
+markers = [
+    "local: requires the full local data/kitti/ cache, not run in CI (see README Development)",
+]
