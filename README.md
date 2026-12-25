@@ -47,4 +47,6 @@ pytest python/tests -m "not local"
 
 With the full drive in place, run `pytest python/tests/test_regression_extrinsics_full.py -m local -v` for the full-drive regression. [CI](.github/workflows/ci.yml)
 
+Found this useful? A star helps other people find the project.
+
 [MIT license](LICENSE)
