@@ -50,8 +50,7 @@ Eigen::VectorXd residualsForPose(const SE3& T,
         for (const auto& p_velo : frame.lidar_edge_points) {
             const Eigen::Vector3d X_cam0 = T * p_velo;
             const Eigen::Vector3d X_rect0 = R_rect * X_cam0;
-            Eigen::Vector4d X_h;
-            X_h << X_rect0, 1.0;
+            const Eigen::Vector4d X_h(X_rect0.x(), X_rect0.y(), X_rect0.z(), 1.0);
             const Eigen::Vector3d uvw = P_rect * X_h;
 
             double residual = idt_max;
